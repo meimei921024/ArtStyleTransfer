@@ -1,0 +1,846 @@
+/* ==========================================================================
+   AI 藝術風格轉換器 (AI Art Style Studio) - 現代設計工作台樣式表
+   ========================================================================== */
+
+:root {
+  /* 核心深色工作台色票 */
+  --bg-app: #0b0e14;
+  --bg-panel: #121722;
+  --bg-card: #181f2e;
+  --bg-card-hover: #1f283b;
+  --bg-stage: #080a0f;
+
+  /* 邊框與分隔線 */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-highlight: rgba(124, 106, 255, 0.55);
+
+  /* 文字色階 */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* 品牌強調色（電光紫藍 ＋ 青綠） */
+  --accent-primary: #7c6aff;
+  --accent-primary-hover: #8f80ff;
+  --accent-secondary: #2dd4bf;
+  --accent-glow: rgba(124, 106, 255, 0.28);
+
+  /* 圓角與陰影 */
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.58);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. 頂部標題工作台導覽列
+   ========================================================================== */
+.studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: rgba(18, 23, 34, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(124, 106, 255, 0.22), rgba(45, 212, 191, 0.18));
+  border: 1px solid rgba(124, 106, 255, 0.4);
+  color: #a89bff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 20px rgba(124, 106, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-en {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.brand-subtitle {
+  font-size: 0.78rem;
+  color: var(--accent-secondary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.header-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-badge,
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2dd4bf;
+  box-shadow: 0 0 8px #2dd4bf;
+}
+
+.status-badge.busy .status-dot {
+  background-color: #f59e0b;
+  box-shadow: 0 0 10px #f59e0b;
+  animation: pulseDot 1s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
+}
+
+/* ==========================================================================
+   2. 主工作台佈局（左側風格選擇欄 ＋ 右側圖片上傳與預覽舞台）
+   ========================================================================== */
+.studio-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 386px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.control-panel {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.panel-section {
+  background: rgba(24, 31, 46, 0.52);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.step-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b4a9ff;
+  background: rgba(124, 106, 255, 0.16);
+  border: 1px solid rgba(124, 106, 255, 0.3);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.section-header h2 {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   3. 六大藝術風格卡片按鈕組
+   ========================================================================== */
+.style-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.style-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.style-card:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.style-card.active {
+  background: linear-gradient(135deg, rgba(124, 106, 255, 0.22), rgba(45, 212, 191, 0.09));
+  border-color: var(--accent-primary);
+  box-shadow: 0 6px 20px rgba(124, 106, 255, 0.22);
+}
+
+.style-card:disabled {
+  opacity: 0.52;
+  cursor: wait;
+}
+
+.style-emoji {
+  font-size: 1.42rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.style-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.style-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.style-name {
+  font-size: 0.89rem;
+  font-weight: 600;
+}
+
+.tech-pill {
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pill-neural {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+}
+
+.pill-canvas {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.pill-oil {
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.18);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+}
+
+.pill-jojo {
+  color: #f472b6;
+  background: rgba(236, 72, 153, 0.18);
+  border: 1px solid rgba(236, 72, 153, 0.38);
+}
+
+.style-desc {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  line-height: 1.38;
+}
+
+/* 像素風下方的 16bit / 24bit / 32bit 子選項按鈕組 */
+.pixel-bit-submenu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  margin-top: -2px;
+  background: rgba(15, 20, 31, 0.85);
+  border: 1px solid rgba(124, 106, 255, 0.35);
+  border-radius: var(--radius-md);
+  animation: expandSubmenu 0.18s ease-out;
+}
+
+@keyframes expandSubmenu {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bit-option-btn {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.bit-option-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.bit-option-btn.active {
+  background: linear-gradient(135deg, var(--accent-primary), #5b48e8);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(124, 106, 255, 0.32);
+}
+
+.bit-option-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* ==========================================================================
+   4. 右側主預覽舞台（上方操作提示 ＋ 工具列 ＋ 圖片上傳預覽畫布 ＋ 底部強度滑桿）
+   ========================================================================== */
+.stage-panel {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(124, 106, 255, 0.08), transparent 65%),
+    var(--bg-stage);
+  padding: 18px 26px;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 移至畫面上方的操作提示與演算法說明列 */
+.top-notice-bar {
+  background: linear-gradient(90deg, rgba(24, 31, 46, 0.92), rgba(18, 23, 34, 0.85));
+  border: 1px solid rgba(124, 106, 255, 0.28);
+  border-left: 3.5px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.top-notice-bar strong {
+  color: var(--text-primary);
+}
+
+.top-notice-bar code {
+  font-size: 0.76rem;
+  color: #c4b5fd;
+  background: rgba(124, 106, 255, 0.14);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.active-style-badge {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.image-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-primary), #624ff0);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 18px var(--accent-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--accent-primary-hover), #705df7);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+/* 預覽區棋盤背景舞台 */
+.stage-viewport {
+  flex: 1;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: #0b0e15;
+  background-image:
+    linear-gradient(45deg, #111622 25%, transparent 25%),
+    linear-gradient(-45deg, #111622 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #111622 75%),
+    linear-gradient(-45deg, transparent 75%, #111622 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  padding: 22px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 設置於預覽區域內的大型照片上傳卡片 */
+.stage-upload-placeholder {
+  width: 100%;
+  max-width: 580px;
+  padding: 44px 32px;
+  border-radius: var(--radius-lg);
+  border: 2px dashed rgba(148, 163, 184, 0.32);
+  background: rgba(18, 23, 34, 0.86);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.stage-upload-placeholder:hover,
+.stage-upload-placeholder:focus-visible {
+  border-color: var(--accent-primary);
+  background: rgba(24, 31, 48, 0.94);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), 0 0 0 4px rgba(124, 106, 255, 0.16);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.upload-orb {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(124, 106, 255, 0.24), rgba(45, 212, 191, 0.16));
+  border: 1px solid rgba(124, 106, 255, 0.42);
+  color: #b7abff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 28px rgba(124, 106, 255, 0.24);
+}
+
+.stage-upload-placeholder h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.stage-upload-placeholder h3 span {
+  color: #a99cff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.stage-upload-placeholder p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
+
+.upload-tips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.upload-tips span {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+/* 單一預覽畫布外框 */
+.canvas-frame {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  max-height: calc(100vh - 305px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.preview-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 305px);
+  width: auto;
+  height: auto;
+}
+
+/* 拖曳檔案進入預覽區時的視覺回饋層 */
+.drag-overlay {
+  position: absolute;
+  inset: 12px;
+  border-radius: var(--radius-lg);
+  border: 2.5px dashed var(--accent-secondary);
+  background: rgba(11, 14, 20, 0.82);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.drag-overlay-box {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #99f6e4;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  padding: 14px 26px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   5. 移至畫面底部（原操作提示位置）的微調風格強度控制列
+   ========================================================================== */
+.stage-strength-bar {
+  background: rgba(18, 23, 34, 0.88);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.strength-bar-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.strength-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.strength-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.strength-readout {
+  margin-left: auto;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-secondary);
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength-bar-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tick-edge {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--accent-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--accent-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   6. AI 運算進度遮罩層
+   ========================================================================== */
+.processing-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  padding: 20px;
+}
+
+.processing-card {
+  background: rgba(24, 31, 46, 0.95);
+  border: 1px solid rgba(124, 106, 255, 0.45);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.spinner-ring {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 3.5px solid rgba(124, 106, 255, 0.22);
+  border-top-color: var(--accent-primary);
+  border-right-color: var(--accent-secondary);
+  animation: spin 0.85s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.processing-card h3 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.processing-card p {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 15%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   7. 響應式佈局（平板與手機螢幕自適應）
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .studio-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .control-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    order: 2;
+  }
+
+  .stage-panel {
+    order: 1;
+  }
+
+  .canvas-frame,
+  .preview-canvas {
+    max-height: 62vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .studio-header {
+    padding: 12px 16px;
+  }
+
+  .privacy-badge,
+  .strength-hint {
+    display: none;
+  }
+
+  .stage-panel {
+    padding: 14px;
+  }
+
+  .stage-upload-placeholder {
+    padding: 30px 18px;
+  }
+
+  .stage-actions {
+    width: 100%;
+  }
+
+  .btn-primary {
+    flex: 1;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>線上圖片風格轉換器</title>
+  <meta name="description" content="100% 純前端瀏覽器本地執行的線上圖片風格轉換工作台，無需後端與 API Key 即可即時轉換多元繪畫風格。" />
+
+  <!-- 引入 Google Fonts：Inter 與 Noto Sans TC 呈現現代設計工作台排版 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- 主樣式表 -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+    核心瀏覽器本地 AI 與影像引擎（透過 CDN 引入，100% 於客戶端執行，無需後端與 API Key）：
+    TensorFlow.js & @magenta/image：提供瀏覽器端張量運算與 WebGL GPU 加速環境
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@magenta/image@0.2.1/dist/magentaimage.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- 隱藏共用檔案選擇器 -->
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+
+  <!-- 頂部設計工作台標題列 -->
+  <header class="studio-header">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <!-- 顏料調色盤主體輪廓與拇指孔 -->
+          <path d="M11.6 3.1C6.8 3.2 3 7.1 3 11.9C3 16.8 7 20.8 11.9 20.8C13.4 20.8 14.6 19.6 14.6 18.2C14.6 17.5 14.3 16.9 13.9 16.4C13.5 15.8 13.9 15 14.7 15H16.5C18.7 15 20.5 13.2 20.5 11C20.5 9.9 20.1 8.8 19.4 7.9" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 調色盤上的三色顏料點與拇指孔 -->
+          <circle cx="7.1" cy="10.2" r="1.3" fill="#f472b6"/>
+          <circle cx="10.1" cy="7.2" r="1.3" fill="#fbbf24"/>
+          <circle cx="7.5" cy="14.5" r="1.3" fill="#2dd4bf"/>
+          <circle cx="11.3" cy="17.1" r="1.15" stroke="currentColor" stroke-width="1.3"/>
+          <!-- 斜向水彩畫筆（筆桿＋金屬筆箍＋水滴狀水彩筆毛尖端） -->
+          <path d="M21.4 2.6L16.3 7.7" stroke="#c4b5fd" stroke-width="1.95" stroke-linecap="round"/>
+          <path d="M16.3 7.7C15 7.7 13.8 8.6 13.3 10.2C12.9 11.3 12.2 11.8 12.2 11.8C12.2 11.8 13.7 12 15 11.2C16.2 10.5 16.5 9 16.3 7.7Z" fill="#2dd4bf" stroke="#a89bff" stroke-width="1.15" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>線上圖片風格轉換器</h1>
+      </div>
+    </div>
+
+    <div class="header-badges">
+      <span id="engineStatusBadge" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="engineStatusText">本地 AI 引擎待命（WebGL / WASM）</span>
+      </span>
+      <span class="privacy-badge" title="所有照片僅在您的瀏覽器記憶體中處理，絕不上傳至任何伺服器">
+        🔒 100% 本地隱私運算
+      </span>
+    </div>
+  </header>
+
+  <!-- 主工作台雙欄佈局：左側風格選擇區 ＋ 右側圖片上傳、提示與強度微調預覽舞台 -->
+  <main class="studio-workspace">
+    <!-- 左側藝術風格控制面板 -->
+    <aside class="control-panel" aria-label="藝術風格選擇面板">
+      <section class="panel-section">
+        <div class="section-header">
+          <span class="step-tag">STYLE</span>
+          <h2>選擇風格</h2>
+        </div>
+
+        <div class="style-list" id="styleButtonGroup" role="radiogroup" aria-label="藝術風格選擇">
+          <button type="button" class="style-card" data-style="watercolor">
+            <span class="style-emoji" aria-hidden="true">💧</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">水彩風</span>
+                <span class="tech-pill pill-neural">濕畫留白＋沉澱</span>
+              </div>
+              <span class="style-desc">主體精細與背景濕畫暈染、高光飛白與外圍水漬留白、冷壓紙沉澱與鉛筆淡稿</span>
+            </div>
+          </button>
+
+          <button type="button" class="style-card" data-style="manga">
+            <span class="style-emoji" aria-hidden="true">💥</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">黑白漫畫風</span>
+                <span class="tech-pill pill-canvas">四階細網點＋墨線</span>
+              </div>
+              <span class="style-desc">局部對比四階灰階分層、動態細膩 45° 半色調網點與雙邊保邊細緻線稿</span>
+            </div>
+          </button>
+
+          <button type="button" class="style-card" data-style="hk90s">
+            <span class="style-emoji" aria-hidden="true">🎞️</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">90年代復古港風</span>
+                <span class="tech-pill pill-canvas">膠片光暈</span>
+              </div>
+              <span class="style-desc">王家衛電影青橙色調矩陣 ＋ 柔焦高光紅暈與經典 35mm 膠片顆粒</span>
+            </div>
+          </button>
+
+          <button type="button" class="style-card" data-style="impasto">
+            <span class="style-emoji" aria-hidden="true">🎨</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">線條畫風</span>
+                <span class="tech-pill pill-oil">流線長筆觸</span>
+              </div>
+              <span class="style-desc">修長流暢的流場律動厚塗刷毛長筆觸、並列色絲與高對比濃烈色彩</span>
+            </div>
+          </button>
+
+          <button type="button" class="style-card" data-style="jojo">
+            <span class="style-emoji" aria-hidden="true">⚡</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">JoJo奇妙冒險風</span>
+                <span class="tech-pill pill-jojo">荒木線＋強對比</span>
+              </div>
+              <span class="style-desc">荒木飛呂彥大膽反差撞色、強烈粗黑陰影塊面與硬派排線</span>
+            </div>
+          </button>
+
+          <button type="button" class="style-card" data-style="pixel">
+            <span class="style-emoji" aria-hidden="true">👾</span>
+            <div class="style-info">
+              <div class="style-title-row">
+                <span class="style-name">像素風</span>
+                <span class="tech-pill pill-canvas" id="pixelTechPill">24-bit 真彩</span>
+              </div>
+              <span class="style-desc">點選展開切換 16-bit 復古限色、24-bit 街機真彩或 32-bit 精細高彩點陣</span>
+            </div>
+          </button>
+
+          <!-- 點選「像素風」時於下方動態顯示的三世代位元切換按鈕組 -->
+          <div class="pixel-bit-submenu hidden" id="pixelBitSubmenu" role="group" aria-label="像素風位元選擇">
+            <button type="button" class="bit-option-btn" data-bit="16">16bit</button>
+            <button type="button" class="bit-option-btn active" data-bit="24">24bit</button>
+            <button type="button" class="bit-option-btn" data-bit="32">32bit</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 右側／主展示與圖片上傳預覽區 -->
+    <section class="stage-panel" aria-label="圖片上傳與藝術風格預覽舞台">
+      <!-- 畫面上方：操作提示與演算法說明列（原底部提示移至此處） -->
+      <div class="top-notice-bar" role="status">
+        <p id="algorithmNote">
+          💡 <strong>操作提示：</strong>直接在下方預覽區點擊或拖入照片後，點選左側任一風格即可即時轉換，並透過畫面底部的「微調風格強度」滑桿自由調整混合比例。
+        </p>
+      </div>
+
+      <!-- 畫布上方工具資訊列 -->
+      <div class="stage-toolbar">
+        <div class="stage-info">
+          <span id="activeStyleBadge" class="active-style-badge">📷 請先於下方預覽區上傳照片</span>
+          <span id="imageMetaLabel" class="image-meta">尚未載入圖片</span>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="replacePhotoBtn" class="btn-secondary hidden" title="重新選擇或更換一張照片">
+            🔄 更換照片
+          </button>
+          <button type="button" id="downloadBtn" class="btn-primary" disabled>
+            ⬇️ 下載風格化作品 (PNG)
+          </button>
+        </div>
+      </div>
+
+      <!-- 主預覽舞台（未上傳時為大型拖曳／點擊上傳區；上傳後直接呈現畫布並支援拖入新照片） -->
+      <div class="stage-viewport" id="stageViewport">
+        <!-- 空白狀態：直接設置在預覽區中央的大型互動上傳面板 -->
+        <div
+          id="emptyUploadCard"
+          class="stage-upload-placeholder"
+          role="button"
+          tabindex="0"
+          aria-label="點擊或拖曳照片至預覽區域上傳"
+        >
+          <div class="upload-orb" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>拖曳照片至此預覽區，或<span>點擊上傳照片</span></h3>
+          <p>支援 JPG、PNG、WebP 格式 &bull; 所有運算 100% 於瀏覽器本地完成</p>
+          <div class="upload-tips">
+            <span>💧 清透手繪水彩暈染與流線線條畫</span>
+            <span>💥 黑白漫畫、復古港風與 JoJo 風格</span>
+          </div>
+        </div>
+
+        <!-- 已上傳狀態：單一主預覽畫布容器 -->
+        <div class="canvas-frame hidden" id="canvasFrame">
+          <canvas id="previewCanvas" class="preview-canvas"></canvas>
+
+          <!-- AI 運算進度遮罩層 -->
+          <div class="processing-overlay hidden" id="processingOverlay" aria-live="polite">
+            <div class="processing-card">
+              <div class="spinner-ring" aria-hidden="true"></div>
+              <h3 id="progressTitle">AI 正在繪製風格...</h3>
+              <p id="progressDetail">初始化瀏覽器本地運算管線</p>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 拖曳新照片覆蓋時的視覺提示層 -->
+        <div class="drag-overlay hidden" id="dragOverlay" aria-hidden="true">
+          <div class="drag-overlay-box">
+            <span>📥 放開滑鼠以載入新照片</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 畫面底部：微調風格強度滑桿（移至原操作提示的位置） -->
+      <footer class="stage-strength-bar" aria-label="微調風格強度控制列">
+        <div class="strength-bar-header">
+          <span class="step-tag">STRENGTH</span>
+          <label for="strengthSlider" class="strength-title">微調風格強度</label>
+          <span class="strength-hint">（拖曳滑桿即時混合原圖與風格化效果）</span>
+          <span id="strengthValueLabel" class="strength-readout">100%</span>
+        </div>
+
+        <div class="strength-bar-track">
+          <span class="tick-edge">0% 原圖</span>
+          <input
+            type="range"
+            id="strengthSlider"
+            min="0"
+            max="100"
+            value="100"
+            step="1"
+            aria-label="風格強度百分比"
+          />
+          <span class="tick-edge">100% 完整風格</span>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
